@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+- Korrigiert die von Home Assistant Core 2026.11.1 ausgelöste service/action-Normalisierung: `service` und `action` werden zentral und deterministisch verglichen.
+- Vorschau, Freigabe, Apply, Verifikation, Drift, Rollback und Recovery verwenden dieselben Vergleichsregeln. Aktionsreihenfolge, unbekannte Felder und alle anderen Unterschiede bleiben sicherheitsrelevant.
+- Die Aktions-Allowlist gilt für `service` und `action`; es werden keine Dienste ergänzt.
+- Exakte lokale Sicherungen und SHA-256-Integritätsprüfungen bleiben unverändert.
+- Bestehende 0.2.0-Journale werden nicht blind umgeschrieben. Ein manueller Rollback akzeptiert nur die eindeutige service/action-Normalisierung; sonst bleibt die Transaktion als Konflikt stehen.
+- Ungeklärte `rollback_failed`-Transaktionen blockieren neue Freigaben und Apply-Vorgänge. Die Oberfläche aktualisiert den echten Status nach Fehlern und lässt den zulässigen manuellen Rollback zu.
+- Alte 0.2.0-Freigaben werden abgelehnt. Diagnosen enthalten keine Skriptinhalte, Tokens oder Secrets.
+
 ## 0.2.0
 
 - Sichere Skriptverwaltung ausschließlich über die Home-Assistant-Config-API; keine direkten Schreibzugriffe auf `scripts.yaml`, `configuration.yaml` oder `.storage`.
