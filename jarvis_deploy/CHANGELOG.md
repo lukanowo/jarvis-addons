@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0
+
+- Sichere Skriptverwaltung ausschließlich über die Home-Assistant-Config-API; keine direkten Schreibzugriffe auf `scripts.yaml`, `configuration.yaml` oder `.storage`.
+- Redigierte Vorschau mit `new`/`changed`/`unchanged`, Diff, Paket- und Ausgangszustands-Hash.
+- Lokale Ed25519-signierte, einmalige und kurzlebige Freigabe, gebunden an Paket-, Konfigurations- und Ausgangszustands-Hash.
+- Drift-Erkennung vor Freigabe und unmittelbar vor jedem Schreibvorgang; manuelle Änderungen werden nicht überschrieben.
+- Exakte lokale Rollback-Sicherung (B) unter `/data/script_backups/<transaction_id>/` und Journal unter `/data/script_transactions/`.
+- Rollback bei Fehlern sowie best-effort-Recovery unterbrochener Transaktionen nach Neustart; im Testkanal, im Dry-Run und bei `deployment_enabled: false` deaktiviert.
+- Bei gesperrter Recovery bleiben Journal, Sicherung und Skripte unverändert. Die Transaktion bleibt aktiv, wird nicht als abgeschlossen markiert und blockiert neue Apply-Vorgänge.
+- Status und Oberfläche nennen Sperrgrund und Anzahl ausstehender Recovery-Transaktionen.
+- Der `attempted`-Marker wird vor jedem API-Schreibvorgang dauerhaft gesetzt. Ein Absturz nach dem Schreiben, aber vor `applied`, wird erkannt; ein Absturz vor `verified` führt bewusst zum Rollback.
+- Vorhandene Skripte mit nicht unterstützten Feldern oder Aktionen werden nicht verändert. Nicht-endliche Zahlen, tiefe Verschachtelung und unbekannte Felder werden abgelehnt.
+- Exakte Sicherungen, Journale und Freigaben bleiben lokal unter `/data`; keine Übertragung an GitHub.
+- Restriktive Aktions-Allowlist: nur `persistent_notification.create` als Dienst, keine Templates, `target`, `device_id`, `script.*`, `shell_command.*` oder `python_script.*`.
+- `dry_run`, `deployment_enabled: false` und Testkanal bleiben harte Sperren.
+- Keine Änderungen an Jarvis Memory, Automatisierungen, Assist-Freigaben oder OpenAI-Prompts.
+
 ## 0.1.7
 
 - Migration toleriert die von Supervisor 2026.11.0 erzeugten Wurzel-Verzeichniseinträge `.` und `./` im äußeren und inneren App-Archiv.
