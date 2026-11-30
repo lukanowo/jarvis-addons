@@ -1,5 +1,11 @@
 # Changelog – Testkanal
 
+## 0.2.1
+
+- Testimage übernimmt die service/action-Normalisierung und die sichere 0.2.0-Recovery aus 0.2.1.
+- Produktive Skript-Freigaben, Apply, Rollback und schreibende Recovery bleiben im Testkanal technisch gesperrt.
+- Vorschau, Diagnosen und synthetische Transaktionslisten bleiben testbar.
+
 ## 0.2.0
 
 - Testimage übernimmt die sichere Skriptverwaltung aus 0.2.0, jedoch ohne produktive Schreibfreigabe.
