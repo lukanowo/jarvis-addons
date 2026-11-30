@@ -1,5 +1,14 @@
 # Changelog – Testkanal
 
+## 0.2.0
+
+- Testimage übernimmt die sichere Skriptverwaltung aus 0.2.0, jedoch ohne produktive Schreibfreigabe.
+- Skript-Apply bleibt im Testkanal technisch gesperrt, auch bei `deployment_enabled: true`.
+- Automatische Recovery, manueller Rollback und Apply bleiben im Testkanal technisch gesperrt, auch bei `deployment_enabled: true` und `dry_run: false`.
+- Eine ausstehende Recovery bleibt im Testkanal unverändert erhalten und wird in der Oberfläche angezeigt; neue Apply-Vorgänge bleiben blockiert.
+- Vorschau, Dry-Run, Journal- und Transaktionslisten sind synthetisch testbar.
+- Keine Änderungen an Jarvis Memory, Automatisierungen, Assist-Freigaben oder OpenAI-Prompts.
+
 ## 0.1.7
 
 - Testimage übernimmt die Migrationstoleranz für Supervisor-Wurzel-Verzeichniseinträge `.` und `./`.
