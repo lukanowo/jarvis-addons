@@ -1,5 +1,10 @@
 # Changelog – Testkanal
 
+## 0.3.0
+
+- Testkanal übernimmt Automations- und Assist-Verwaltung aus 0.3.0; produktive Freigaben, Apply, Rollback und schreibende Recovery bleiben technisch gesperrt.
+- Neue Automationen werden auch im Testkanal ausschließlich mit `initial_state: false` geprüft; Schreibvorgänge sind gesperrt.
+
 ## 0.2.1
 
 - Testimage übernimmt die service/action-Normalisierung und die sichere 0.2.0-Recovery aus 0.2.1.
