@@ -1,5 +1,13 @@
 # Changelog – Testkanal
 
+## 0.3.1
+
+- Testkanal übernimmt den automatisierten Self-Test aus 0.3.1; alle Prüfungen bleiben lesend.
+- Der Self-Test verändert keine produktiven Skripte, Automationen, Assist-Freigaben oder `memories.json`; getestet wird nur mit synthetischen Dateien.
+- Die schreibende Stufe B bleibt im Testkanal nicht freigegeben und wird mit `403` abgelehnt.
+- Neue Oberflächenbereiche für Skript-, Automations- und Assist-Verwaltung sowie Self-Test mit Berichtdownload.
+- Daten aus 0.2.1 und 0.3.0 (Zustand, Journale, Freigaben, Snapshots) bleiben lesbar; offene Transaktionen blockieren neue Vorgänge.
+
 ## 0.3.0
 
 - Testkanal übernimmt Automations- und Assist-Verwaltung aus 0.3.0; produktive Freigaben, Apply, Rollback und schreibende Recovery bleiben technisch gesperrt.

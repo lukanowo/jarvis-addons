@@ -1,10 +1,10 @@
 {
   "channel": "test",
-  "commit": "44d9d3242b371b35bf1ef8eccbbdc8e798c73a6d",
-  "created_at": "2026-12-01T12:30:13+00:00",
-  "digest": "sha256:4eee6a570f33cf69532bb693e3b0fe2db9e198c87131ea780e8d32c6f6cd35cd",
+  "commit": "ce559d966925b6193de270fceaa44310c55d4ee6",
+  "created_at": "2026-12-02T11:15:16+00:00",
+  "digest": "sha256:463c62129be07b6a4b55c22fa37f054afa15ed3bc1de2d571d0f977f2fad2144",
   "image": "ghcr.io/lukanowo/jarvis-deploy-test",
   "schema_version": 1,
-  "version": "0.3.0",
-  "workflow_run": "46645892052"
+  "version": "0.3.1",
+  "workflow_run": "46868488153"
 }
