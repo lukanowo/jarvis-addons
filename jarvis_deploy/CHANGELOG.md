@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.3.2
+
+- Assist-Vorschau nutzt bei fehlender synthetischer Testentität eine vorhandene, nicht freigegebene Skriptentität. Die Vorschau bleibt rein lesend und ändert keine Freigabe; ohne geeignete Entität bleibt der Schritt offen als blockiert ausgewiesen.
+- Integritätsprüfung trennt gelesene, nicht vorhandene und durch AppArmor absichtlich gesperrte Dateien. `scripts.yaml` und `automations.yaml` werden nicht mehr roh gelesen, sondern über die Home-Assistant-Config-API geprüft. Ein echter Lesefehler wird als solcher gemeldet.
+- Statusaggregation: Ein Lauf gilt nur noch als bestanden, wenn alle ausgewählten Gruppen vollständig durchlaufen wurden und die Integritätsprüfung fehlerfrei war. Blockierte Schritte und unvollständige Daten sind im Gesamtergebnis, im JSON-Bericht und im Markdown-Bericht sichtbar.
+- Neue lesende Prüfungen: Funktionstest der Erinnerungssuche über den Dienst `jarvis_memory.search_memory` (nur Zähler, niemals Inhalte), Vergleich der Erinnerungsdatei mit einer Referenzprüfsumme und Vergleich des Produktionsinventars mit einer Referenz. Die Referenzen liegen ausschließlich unter `/data/selftest`.
+- Neue Berichtsabschnitte „Prüfabdeckung" und „Sicherheitszustand"; die Sicherheitsaussage fasst Kanalmarker, AppArmor, Berechtigungen, Schreibschutz sowie Admin- und CSRF-Schutz zusammen.
+- Oberfläche zeigt bei unvollständiger Prüfung die konkreten Gründe unter „Prüfabdeckung: unvollständig“.
+- Berichte enthalten keine Erinnerungsinhalte, Skriptinhalte, Tokens oder Secrets, sondern nur Status, Zähler und Hashes.
+- Referenzprüfsummen werden niemals automatisch aktualisiert. Eine unlesbare oder inhaltlich unbrauchbare Referenzdatei blockiert den Schritt, statt überschrieben zu werden; ein Ersetzen erfolgt nur durch den Verantwortlichen.
+- Eine Momentaufnahme gilt nur als vollständig, wenn Skripte, Automationen, Assist-Freigaben und KI-Anweisungen tatsächlich erfasst wurden. Eine leere Liste (0 Einträge) ist ein gültiger Wert und wird von einer fehlenden Erfassung unterschieden.
+- Der Bericht trennt das Home-Assistant-Inventar (Abschnitt Integrität) vom Zustand des Add-ons mit Transaktionen und Artefakten (Abschnitt Artefakte).
+- Die Erinnerungssuche ist durch einen Vertragstest gegen Jarvis Memory 1.0.2 abgesichert: echter Dienstaufruf, ausschließlich synthetische Erinnerungen, keine Inhalte in Ergebnis oder Bericht.
+- Keine zusätzlichen Berechtigungen, keine Änderung des AppArmor-Profils, keine Änderung des Schreibschutzes und keine Schreibvorgänge an produktiven Objekten.
+
+## 0.3.1
+
+- Neuer automatisierter Self-Test (Phase 2.1.3a) ersetzt den Großteil der manuellen Praxistests: System-, Oberflächen-, Integritäts- und Vorschauprüfungen mit einem Bericht als JSON und Markdown.
+- Der Self-Test arbeitet ausschließlich lesend. Er ändert keine Skripte, Automationen, Assist-Freigaben, Benachrichtigungen, Transaktionen und keine `memories.json`.
+- Getestet wird ausschließlich mit synthetischen Dateien im Namensraum `jarvis_deploy_selftest_*`; produktive Objekte bleiben unberührt.
+- Eine einzige ausdrückliche Freigabe startet einen kompletten Lauf. Die schreibende Stufe B (echter synthetischer Trigger, Testpunkt A5b) ist nicht freigegeben und wird mit `403` abgelehnt.
+- Integritätsfingerabdruck vor und nach jedem Lauf (`memories.json`, `configuration.yaml`, `scripts.yaml`, `automations.yaml`, Inventar) mit Meldung jeder Abweichung.
+- Der interne HTTP-Client ist auf lesende Endpunkte und Vorschau-POSTs beschränkt; `apply`, `approve`, `rollback`, `deploy`, `migration` und `DELETE` werden clientseitig verweigert.
+- Neue Endpunkte unter `/api/selftest/*` (Gruppen, Testdateien, Plan, Läufe, Abbruch, Berichte) mit Admin- und CSRF-Schutz; höchstens 20 Läufe unter `/data/selftest/runs`.
+- Oberfläche: sichtbare Bereiche für Skript-, Automations- und Assist-Verwaltung sowie Self-Test mit Fortschritt, Schrittdetails und Berichtdownloads. Damit ist die Lücke aus 0.3.0 geschlossen, in der die Endpunkte zwar existierten, aber nicht bedienbar waren.
+- Neue Tests: API-Vertrag, Oberflächen-Backend-Vertrag (Markierungen, Element-IDs, relative URLs, Endpunktabdeckung) und echte Browsertests mit Playwright/Chromium inklusive Ingress-Präfix.
+- Rückwärtskompatibilität geprüft: Zustand, Sicherungen, Journale, Freigaben und Inventar-Snapshots aus 0.2.1 und 0.3.0 bleiben lesbar; offene Transaktionen blockieren weiterhin neue Vorgänge.
+
+## 0.3.0
+
+- Neue kontrollierte Automationsverwaltung über die Home-Assistant-Config-API (`/api/config/automation/config/{id}`) mit Vorschau, Diff, lokaler Ed25519-Freigabe, Drift-Prüfung, exakter Sicherung, dauerhaftem Journal, Verifikation, Rollback und Recovery.
+- Nur synthetische IDs im Namensraum `jarvis_deploy_*`, nur `state`-Trigger und ausschließlich `persistent_notification.create`; keine Templates, Variablen, Shell-Befehle oder dynamischen Dienstaufrufe.
+- Neue Automationen werden zwingend mit `initial_state: false` angelegt und nach dem Schreiben als deaktiviert und unausgeführt verifiziert. Bei vorhandenen Automationen muss `initial_state` dem beobachteten Zustand entsprechen; Zustand und `last_triggered` werden vor und nach dem Schreiben verglichen.
+- Neue gezielte Assist-Freigabeverwaltung über `homeassistant/expose_entity`, `homeassistant/expose_entity/list` und `homeassistant/expose_new_entities/get`. Ausschließlich `conversation` wird verändert; Alexa, Google Assistant und globale `expose_new`-Einstellungen werden nur gelesen.
+- Providerübergreifende Transaktionssperre: Skript-, Automations- und Assist-Verwaltung teilen sich eine Sperre und blockieren sich bei ausstehender Recovery gegenseitig.
+- Zentrale Versionsquelle (`jarvis_deploy_app/version.py`); die harten Versionsstrings in `main.py` und `github.py` entfallen.
+- Testkanal, Dry-Run und `deployment_enabled=false` sperren weiterhin alle produktiven Änderungen. Keine neuen Berechtigungen, keine neuen Add-on-Optionen.
+
 ## 0.2.1
 
 - Korrigiert die von Home Assistant Core 2026.11.1 ausgelöste service/action-Normalisierung: `service` und `action` werden zentral und deterministisch verglichen.
