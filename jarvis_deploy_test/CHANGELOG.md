@@ -1,5 +1,20 @@
 # Changelog – Testkanal
 
+## 0.3.2
+
+- Assist-Vorschau nutzt bei fehlender synthetischer Testentität eine vorhandene, nicht freigegebene Skriptentität. Die Vorschau bleibt rein lesend; ohne geeignete Entität wird der Schritt weiterhin offen als blockiert ausgewiesen.
+- Integritätsprüfung unterscheidet gelesene, nicht vorhandene und durch AppArmor absichtlich gesperrte Dateien. `scripts.yaml` und `automations.yaml` werden nicht mehr roh gelesen, sondern über die Home-Assistant-Config-API geprüft.
+- Statusaggregation: Ein Lauf gilt nur noch als bestanden, wenn alle ausgewählten Gruppen vollständig durchlaufen wurden und die Integritätsprüfung fehlerfrei war. Blockierte Schritte und unvollständige Daten erscheinen im Gesamtergebnis und im Bericht.
+- Neue lesende Prüfungen: Funktionstest der Erinnerungssuche über den Dienst `jarvis_memory.search_memory` (nur Zähler, keine Inhalte), Vergleich der Erinnerungsdatei mit einer Referenzprüfsumme und Vergleich des Produktionsinventars mit einer Referenz. Referenzen liegen ausschließlich unter `/data/selftest`.
+- Neue Berichtsabschnitte „Prüfabdeckung" und „Sicherheitszustand".
+- Oberfläche zeigt bei unvollständiger Prüfung die konkreten Gründe unter „Prüfabdeckung: unvollständig“.
+- Berichte enthalten keine Erinnerungsinhalte, Skriptinhalte, Tokens oder Secrets, sondern nur Status, Zähler und Hashes.
+- Referenzprüfsummen werden niemals automatisch aktualisiert. Eine unlesbare oder inhaltlich unbrauchbare Referenzdatei blockiert den Schritt, statt überschrieben zu werden; ein Ersetzen erfolgt nur durch den Verantwortlichen.
+- Eine Momentaufnahme gilt nur als vollständig, wenn Skripte, Automationen, Assist-Freigaben und KI-Anweisungen tatsächlich erfasst wurden. Eine leere Liste (0 Einträge) ist ein gültiger Wert und wird von einer fehlenden Erfassung unterschieden.
+- Der Bericht trennt das Home-Assistant-Inventar (Abschnitt Integrität) vom Zustand des Add-ons mit Transaktionen und Artefakten (Abschnitt Artefakte).
+- Die Erinnerungssuche ist durch einen Vertragstest gegen Jarvis Memory 1.0.2 abgesichert: echter Dienstaufruf, ausschließlich synthetische Erinnerungen, keine Inhalte in Ergebnis oder Bericht.
+- Keine zusätzlichen Berechtigungen, keine Änderung des AppArmor-Profils, keine Schreibvorgänge an produktiven Objekten.
+
 ## 0.3.1
 
 - Testkanal übernimmt den automatisierten Self-Test aus 0.3.1; alle Prüfungen bleiben lesend.
