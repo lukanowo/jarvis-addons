@@ -1,5 +1,45 @@
 # Changelog – Testkanal
 
+## 0.5.0
+
+- Sprache kann Entwicklungsaufträge jetzt erstellen, überwachen und zusammenfassen: neues Ereignis `jarvis_development_summary`; `jarvis_development_status` ohne `run_id` liefert den Gesamtstand mit Kosten.
+- `jarvis_development_approve` ist zurückgezogen. Ein HA-Ereignis kann keinen Lauf mehr freigeben; Freigabe und Deployment bleiben der Weboberfläche mit Anmeldung und CSRF-Schutz vorbehalten. Das Ereignis wird mit einem klaren Hinweis abgelehnt.
+- Kostengrenze je Lauf: neue Option `development_max_cost_usd` (Standard 5,00 USD, Bereich 0–100). Ein Auftrag kann sie über `limits.max_cost_usd` nur senken. Bei Überschreitung stoppt die Schleife Lauf und externen Auftrag.
+- Ein Abbruch über die Oberfläche stoppt jetzt auch den externen Agentenauftrag; zuvor lief der Agent weiter und verursachte Kosten.
+- Ein gescheiterter Agentenstart nennt jetzt den Grund aus der Cloud (zum Beispiel „Zweig nicht vorhanden“) und merkt sich die Sandbox-Kennung, damit sie sich pausieren lässt. Zuvor blieb nur „Start des Agenten ist fehlgeschlagen.“
+- Die Konversationsadresse zeigt auf die Weboberfläche (`https://app.all-hands.dev/conversations/…`) statt auf die Sandbox. Der alte Link war für Menschen nicht nutzbar.
+- Echter Ende-zu-Ende-Nachweis mit der Cloud: Sprachbefehl → Entwurf → Freigabe → Agent → Ergebnis → Sicherheitsprüfung, danach Abbruch und Aufräumen. Kosten je Probelauf etwa 0,002 USD. Die Kostengrenze kann einen laufenden Auftrag nicht unterbrechen, weil die Cloud Kosten erst am Ende meldet; dort greifen Zeitlimit und Abbruch.
+- Neue Selbsttest-Gruppe „Entwicklungsschleife" (rein lesend, sechs Schritte): Entwurfszwang für Fremdinhalt, Sprachvertrag ohne Freigabe, Kostengrenze, Konfiguration des Agentenkanals, Planbindung mit Überschreibschutz und Assist-Paket. Sie ruft weder Agenten noch externe Dienste auf.
+- Die Add-on-Metadaten des Produktions- und Testkanals enthalten jetzt die Optionen der Entwicklungsschleife. Zuvor fehlten sie, sodass sich die Funktion auf dem Gerät nicht einrichten ließ.
+- Der Metadaten-Check vergleicht Optionen und Schema beider Kanäle mit dem Quell-Add-on und schlägt bei Abweichungen fehl.
+- CI weist jetzt nach, welche Tests in welchem Job laufen: JUnit-Berichte als Artefakt und ein verbindlicher Testplan (`scripts/ci_test_plan.yaml`). Ein unerwarteter Skip oder ein fehlender Pflicht-Test lässt den Job fehlschlagen. Neuer Integrationstest: ein echtes HA-Ereignis erreicht die Assist-Brücke über die reale WebSocket-Verbindung und erzeugt nur einen Entwurf.
+
+- Sicherheitslücke geschlossen: Ein Deployment-Plan war nicht an Lauf und Ergebnis gebunden. Jetzt fließen `run_id` und ein Ergebnis-Hash (`result_digest`) in die Plan-ID ein; ein Plan eines anderen Laufs oder mit veraltetem Ergebnis wird abgewiesen. Zuvor ließ sich ein freigegebener Plan auf einen fremden Lauf anwenden.
+- Sicherheitslücke geschlossen: Ein Plan mit gleichen Schritten überschrieb einen bereits freigegebenen Plan samt Freigabe. Jetzt liefert das Anlegen einen Konflikt, statt die Freigabe stillschweigend zu verwerfen.
+- Läufe werden nicht mehr parallel bearbeitet: Senden, Abfragen und Ausführen eines Laufs laufen unter einer Sperre je Lauf. Zuvor konnten zwei gleichzeitige Aufrufe doppelt senden, Kosten doppelt zählen oder Schritte doppelt ausführen.
+- Fehlgeschlagene Prompt-Schreibversuche schließen den offenen HA-Reconfigure-Flow. Zuvor blieb er offen und blockierte weitere Versuche.
+- Neue Assist-Paket-Übersicht („Paket erzeugen“): liefert Skript-YAML, Freigabe-Nutzlast und Reihenfolge in einem Schritt, damit die Anbindung nicht einzeln zusammengesucht werden muss. Das Paket enthält nur Daten und vergibt keine Rechte; der YAML-Schritt bleibt bewusst manuell, weil der Add-on keine ereignisauslösenden Skripte schreiben darf.
+
+## 0.4.1
+
+- Fehler aus dem ersten echten Lauf gegen die OpenHands-Cloud behoben: Statusabfragen liefern eine nackte Liste, nicht die im Schema beschriebene Seite mit `items`. Beide Formen werden übernommen; Aufträge bleiben nicht mehr dauerhaft auf „gesendet“ stehen.
+- Konversationsadresse und Kosten werden korrekt übernommen (`conversation_url`, `metrics.accumulated_cost`). Kosten erscheinen verzögert; direkt nach dem Abschluss kann der Wert noch 0 sein.
+- Deployment-Ausführung ruft Skript-, Automations- und Exposure-Verwaltung mit den richtigen Argumenten auf. Zuvor endete jeder solche Plan-Schritt mit einem Typfehler, weil `approved_by` an der Stelle von `confirm` übergeben wurde.
+- Sprachbefehle erzeugen nur noch einen Entwurf. Ein Lauf aus Fremdinhalt startet nicht von selbst; ein Mensch gibt ihn über die neue Aktion „release“ mit `confirm: APPROVE` frei.
+- Ausführung eines Plans verlangt `confirm: APPROVE`; die Rücknahme von KI-Anweisungen unterliegt denselben Sicherheitssperren wie die Anwendung (Testkanal, Dry-Run, deaktiviertes Deployment).
+- CI-Erfolg wird nur noch nach dem Agentenergebnis angenommen; ein laufender Agent kann die Freigabe nicht mehr überspringen.
+- Fortsetzen eines Plans verweigert unterbrochene Schritte, statt sie zu überspringen. Eine fehlgeschlagene Rücknahme bleibt dauerhaft als `rollback_failed` vermerkt.
+
+## 0.4.0
+
+- KI-Anweisungen (Prompt-Verwaltung 2.1.4) sind integriert: Vorschau über die HA-Reconfigure-Subentry, signierte Freigabe, Anwendung mit Sicherung, Drift-Erkennung und Rücknahme. Unverwaltete Passagen bleiben unverändert.
+- Agenten-Kommunikation (3.1) ist angebunden: Aufträge werden lokal vorbereitet, als Konversation an OpenHands gesendet, nachverfolgt und auf CI-Ergebnisse bezogen. Ohne API-Schlüssel bleibt alles lokal, es wird nichts gesendet.
+- Deployment-Plan und Ausführung (2.1.5) sind integriert: Schritte werden geplant, freigegeben, in fester Reihenfolge ausgeführt und bei Fehlern in umgekehrter Reihenfolge zurückgenommen. Schritte ohne Transaktion werden als offen ausgewiesen.
+- Autonome Lernschleife (3.2/3.3): Wunsch, Auftrag, Agent, CI, Sicherheitsprüfung, Freigabe, Deployment, Verifikation als nachvollziehbarer Lauf mit Versuchsgrenze. Läufe überstehen einen Neustart.
+- Assist-Brücke: Sprachbefehle lösen über Skript und HA-Ereignis einen Entwicklungsauftrag aus. Ereignisse erteilen keine Berechtigungen; Freigaben brauchen `confirm: APPROVE`, Deployments sind über Sprache nicht möglich.
+- Weboberfläche: neuer Bereich "Entwicklung" mit Auftrags-, Prompt-, Plan- und Agentenverwaltung. Alle Aufrufe laufen relativ, damit Ingress-Prefixe erhalten bleiben.
+- Konfiguration: `openhands_api_key`, `openhands_base_url`, `openhands_enabled`, `development_loop_enabled` (Standard: aus).
+
 ## 0.3.2
 
 - Assist-Vorschau nutzt bei fehlender synthetischer Testentität eine vorhandene, nicht freigegebene Skriptentität. Die Vorschau bleibt rein lesend; ohne geeignete Entität wird der Schritt weiterhin offen als blockiert ausgewiesen.
